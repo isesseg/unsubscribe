@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
-  CPV2-155: the unsubscribe confirmation page. Upload this one file to the
-  practice's website at /unsubscribe/ (so it is served as
-  https://<your site>/unsubscribe/), after setting ENDPOINT below to the
-  Supabase function's URL (FI_UNSUBSCRIBE_URL in .env, the same value).
+  CPV2-155: the unsubscribe confirmation page. It is published from the
+  separate public repo isesseg/unsubscribe on GitHub Pages, served as
+  https://isesseg.github.io/unsubscribe/ (UNSUBSCRIBE_PAGE_URL). Copy any
+  change here to that repo. ENDPOINT below is the Supabase function's URL
+  (FI_UNSUBSCRIBE_URL in .env, the same value).
 
   A GET of the link in an email lands here (the function redirects) and
   records nothing; pressing the button POSTs to the function, which records
