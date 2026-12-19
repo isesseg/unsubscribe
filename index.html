@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  CPV2-155: the unsubscribe confirmation page. Upload this one file to the
+  practice's website at /unsubscribe/ (so it is served as
+  https://<your site>/unsubscribe/), after setting ENDPOINT below to the
+  Supabase function's URL (FI_UNSUBSCRIBE_URL in .env, the same value).
+
+  A GET of the link in an email lands here (the function redirects) and
+  records nothing; pressing the button POSTs to the function, which records
+  the opt-out. No login, no cookies, nothing else on the page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Unsubscribe</title>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         color: #1f2328; background: #f6f7f9; margin: 0; }
+  main { max-width: 28rem; margin: 12vh auto; padding: 2rem;
+         background: #fff; border: 1px solid #d8dee4; border-radius: 8px; }
+  h1 { font-size: 1.35rem; margin: 0 0 .75rem; }
+  p { margin: 0 0 1rem; }
+  button { font: inherit; font-weight: 600; padding: .65rem 1.25rem;
+           border: 0; border-radius: 6px; background: #1f6feb; color: #fff;
+           cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: default; }
+  .note { color: #59636e; font-size: .9rem; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <section id="ask">
+    <h1>Unsubscribe</h1>
+    <p>Press the button and you won't get any more emails from us.</p>
+    <p><button id="go" type="button">Unsubscribe</button></p>
+  </section>
+  <section id="done" hidden>
+    <h1>You're unsubscribed</h1>
+    <p>You won't get any more emails from us. Sorry for the bother.</p>
+  </section>
+  <section id="bad" hidden>
+    <h1>This link isn't working</h1>
+    <p>To unsubscribe, reply to the email with the word
+       "unsubscribe" and we'll stop.</p>
+  </section>
+  <p class="note" id="err" hidden></p>
+</main>
+<script>
+  // Set to FI_UNSUBSCRIBE_URL, e.g.
+  // https://<project-ref>.supabase.co/functions/v1/unsubscribe
+  var ENDPOINT = "https://uvpkizfmyprkvmemojdj.supabase.co/functions/v1/unsubscribe";
+
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var show = function (id) {
+    ["ask", "done", "bad"].forEach(function (s) {
+      document.getElementById(s).hidden = (s !== id);
+    });
+  };
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) show("bad");
+
+  document.getElementById("go").addEventListener("click", function () {
+    var button = this, err = document.getElementById("err");
+    button.disabled = true;
+    err.hidden = true;
+    fetch(ENDPOINT + "?t=" + encodeURIComponent(token), {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "List-Unsubscribe=One-Click"
+    }).then(function (res) {
+      if (res.ok) { show("done"); return; }
+      if (res.status === 400 || res.status === 404) { show("bad"); return; }
+      throw new Error("HTTP " + res.status);
+    }).catch(function () {
+      button.disabled = false;
+      err.textContent = "That didn't go through. Please try again, or reply " +
+                        "to the email with \"unsubscribe\".";
+      err.hidden = false;
+    });
+  });
+</script>
+</body>
+</html>
